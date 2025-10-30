@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindMirror – AI Reflection Companion</title>
+    <!-- TailwindCSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom font */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom loading spinner */
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3b82f6;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* Subtle transition for output box */
+        #outputWrapper {
+            transition: all 0.3s ease-in-out;
+        }
+        /* Simple button pulse animation on hover */
+        .btn-ai:hover {
+            transform: scale(1.03);
+        }
+        .btn-ai {
+            transition: all 0.2s ease;
+        }
+    </style>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 flex items-center justify-center min-h-screen p-4">
+
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 w-full max-w-lg space-y-5">
+        <!-- Header -->
+        <div class="text-center">
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">MindMirror 🧠</h1>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Your Local AI-Powered Reflection Companion</p>
+        </div>
+
+        <!-- Status Message -->
+        <div id="statusMessage" class="hidden p-3 rounded-lg text-sm text-center"></div>
+
+        <!-- Input Textarea -->
+        <div>
+            <label for="inputText" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Enter your text:</label>
+            <textarea id="inputText" rows="6" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white" placeholder="Yahaan apna text likhein... (Write your text here...)"></textarea>
+        </div>
+
+        <!-- AI Action Buttons -->
+        <div class="space-y-3">
+            <!-- Row 1: Core Actions -->
+            <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Analysis:</p>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <button id="btnAnalyzeTone" class="btn-ai flex items-center justify-center gap-2 bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-4 rounded-lg shadow">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zM7 6.5C7 7.328 6.552 8 6 8s-1-.672-1-1.5S5.448 5 6 5s1 .672 1 1.5zM4.285 9.567a.5.5 0 0 1 .651-.325A4.498 4.498 0 0 1 8 9c1.35 0 2.562.37 3.064.942a.5.5 0 0 1-.324.651l-.01.003-1.03.206a.5.5 0 0 1-.502-.634 3.498 3.498 0 0 0-4.4 0 .5.5 0 0 1-.502.634l-1.03-.206a.5.5 0 0 1-.325-.651zM10 8c-.552 0-1-.672-1-1.5S9.448 5 10 5s1 .672 1 1.5S10.552 8 10 8z"/></svg>
+                    Analyze Tone
+                </button>
+                <button id="btnSummarize" class="btn-ai flex items-center justify-center gap-2 bg-green-500 hover:bg-green-600 text-white font-medium py-2 px-4 rounded-lg shadow">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M12.5 1.5a.5.5 0 0 1 0 1h-11a.5.5 0 0 1 0-1h11zm-11 2a.5.5 0 0 1 0 1h11a.5.5 0 0 1 0-1h-11zm0 3a.5.5 0 0 1 0 1h11a.5.5 0 0 1 0-1h-11zm0 3a.5.5 0 0 1 0 1h11a.5.5 0 0 1 0-1h-11zm0 3a.5.5 0 0 1 0 1h11a.5.5 0 0 1 0-1h-11z"/></svg>
+                    Summarize
+                </button>
+                <button id="btnProofread" class="btn-ai flex items-center justify-center gap-2 bg-purple-500 hover:bg-purple-600 text-white font-medium py-2 px-4 rounded-lg shadow">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M10.94.501l.006.007c.02.022.04.045.059.068.018.023.036.046.052.07l.01.012c.018.024.035.048.05.073l.003.006c.015.025.029.05.043.075l.001.002c.014.026.027.052.04.079l.001.002c.013.026.026.052.038.078.025.05.049.101.072.152l.002.003c.011.025.022.05.032.075l.002.004c.01.024.02.048.029.072l.002.004c.009.023.018.047.026.07l.001.003c.008.023.016.046.023.069.006.02.013.039.018.059l.001.003c.005.02.01.04.015.06l.001.003c.005.02.009.04.013.06l.001.003c.004.02.008.04.012.06l.001.002c.004.02.007.04.01.06l.001.002c.003.02.006.04.009.06l.001.002c.003.02.005.04.007.06l.001.002c.002.02.004.04.006.06l.001.002c.002.02.003.04.005.06.001.02.003.039.004.059l.001.002c.001.02.002.04.003.06l.001.002c.001.02.002.04.002.06l.001.002c.001.02.001.04.001.06v.003c0 .02.001.04.001.06l-.001.002v.004c0 .02 0 .04 0 .06l-.001.002v.004c0 .02 0 .04-.001.06l-.001.002v.004c0 .02 0 .04-.001.06l-.001.002v.004c0 .02 0 .04 0 .06l-.001.002v.004c0 .02 0 .04-.001.06L11 3.5v7.248c0 .02 0 .04-.001.06l.001.002v.004c0 .02 0 .04-.001.06l.001.002v.004c0 .02 0 .04 0 .06l.001.002v.004c0 .02 0 .04 0 .06l.001.002v.004c0 .02 0 .04.001.06l.001.002v.003c0 .02.001.04.001.06l-.001.002c.001.02.002.04.002.06l-.001.002c.ac.001.02.003.04.003.06l-.001.002c.001.02.002.04.003.06l-.001.002c.001.02.002.04.004.059l-.001.002c.001.02.003.04.005.06l-.001.002c.002.02.004.04.006.06l-.001.002c.002.02.005.04.007.06l-.001.002c.002.02.005.04.008.06l-.001.002c.003.02.006.04.009.06l-.001.002c.003.02.007.04.01.06l-.001.002c.003.02.007.04.012.06l-.001.003c.004.02.008.04.013.06l-.001.003c.004.02.009.04.015.06l-.001.003c.005.02.01.04.018.059l-.001.003c.007.023.016.046.023.069l-.001.003c.008.023.017.046.026.07l-.002.004c.009.023.019.047.029.072l-.002.004c.01.024.021.05.032.075l-.002.003c.012.025.025.05.038.075l-.001.002c.013.026.027.052.04.079l-.001.002c.014.026.028.05.043.075l-.003.006c.015.025.03.05.05.073l-.01.012c.016.024.034.047.052.07c.019.023.039.046.059.068l.006.007c.022.02.045.04.068.059l.007.006c.023.019.046.039.069.058l.003.001c.023.018.046.036.07.052c.024.016.048.032.073.048l.006.003c.025.015.05.029.075.043l.002.001c.026.014.052.027.079.04l.002.001c.026.013.052.026.078.038c.05.023.101.045.152.067l.s.003.002c.025.011.05.022.075.032l.004.002c.024.01.048.02.072.029l.004.002c.023.009.047.018.07.026l.003.001c.023.008.046.016.069.023c.02.006.039.013.059.018l.003.001c.02.005.04.01.06.015l.003.001c.02.004.04.008.06.012l.002.001c.02.004.04.007.06.01l.002.001c.02.003.04.006.06.009l.002.001c.02.003.04.005.06.007l.002.001c.02.002.04.004.06.006l.002.001c.02.002.039.003.059.004l.002.001c.02.001.04.002.06.003l.002.001c.02.001.04.002.06.002h.003c.02 0 .04.001.06.001H4.59l-2.04-2.04a.5.5 0 0 1 0-.708l2.04-2.04a.5.5 0 0 1 .708 0l2.04 2.04a.5.5 0 0 1 0 .708l-2.04 2.04a.5.5 0 0 1-.708 0zM8.293 1.293a1 1 0 0 1 1.414 0l4 4a1 1 0 0 1 0 1.414l-4 4a1 1 0 0 1-1.414-1.414L11.586 7H2.5a1 1 0 0 1 0-2h9.086L8.293 2.707a1 1 0 0 1 0-1.414z"/></svg>
+                    Proofread
+                </button>
+            </div>
+
+            <!-- Row 2: Translator -->
+            <p class="text-sm font-medium text-gray-700 dark:text-gray-300 pt-2">Translate:</p>
+            <div class="flex items-center gap-2">
+                <select id="langSelect" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white p-2.5">
+                    <option value="es">Spanish</option>
+                    <option value="fr">French</option>
+                    <option value="de">German</option>
+                    <option value="hi">Hindi</option>
+                    <option value="ja">Japanese</option>
+                    <option value="zh">Chinese</option>
+                </select>
+                <button id="btnTranslate" class="btn-ai bg-teal-500 hover:bg-teal-600 text-white font-medium py-2 px-4 rounded-lg shadow whitespace-nowrap">
+                    Translate
+                </button>
+            </div>
+
+            <!-- Row 3: Rewriter -->
+            <p class="text-sm font-medium text-gray-700 dark:text-gray-300 pt-2">Rewrite As:</p>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <button data-style="professional" class="btn-ai btn-rewrite bg-gray-600 hover:bg-gray-700 text-white font-medium py-2 px-4 rounded-lg shadow">
+                    Professional
+                </button>
+                <button data-style="friendly" class="btn-ai btn-rewrite bg-gray-600 hover:bg-gray-700 text-white font-medium py-2 px-4 rounded-lg shadow">
+                    Friendly
+                </button>
+                <button data-style="simplified" class="btn-ai btn-rewrite bg-gray-600 hover:bg-gray-700 text-white font-medium py-2 px-4 rounded-lg shadow">
+                    Simplified
+                </button>
+            </div>
+        </div>
+
+        <!-- Output Area -->
+        <div id="outputWrapper" class="hidden pt-4 space-y-2">
+            <h3 id="outputTitle" class="text-lg font-semibold text-gray-900 dark:text-white">Result:</h3>
+            <div class="relative p-4 bg-gray-50 dark:bg-gray-700 rounded-lg border dark:border-gray-600">
+                <button id="btnCopy" class="absolute top-2 right-2 p-1 bg-gray-200 dark:bg-gray-600 rounded-md hover:bg-gray-300 dark:hover:bg-gray-500" title="Copy to clipboard">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="text-gray-600 dark:text-gray-300" viewBox="0 0 16 16"><path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/><path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zM-1 1.5A1.5 1.5 0 0 1 .5 0h3A1.5 1.5 0 0 1 5 1.5v1A1.5 1.5 0 0 1 3.5 4h-3A1.5 1.5 0 0 1-1 2.5v-1z"/></svg>
+                </button>
+                <div id="loader" class="loader mx-auto"></div>
+                <pre id="outputText" class="whitespace-pre-wrap break-words font-sans text-gray-800 dark:text-gray-200"></pre>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <p class="text-xs text-center text-gray-400 dark:text-gray-500 pt-2">
+            Powered by Gemini Nano &mdash; AI on your device.
+        </p>
+    </div>
+
+    <script>
+        // --- DOM Elements ---
+        const inputText = document.getElementById('inputText');
+        const outputWrapper = document.getElementById('outputWrapper');
+        const outputTitle = document.getElementById('outputTitle');
+        const outputText = document.getElementById('outputText');
+        const loader = document.getElementById('loader');
+        const langSelect = document.getElementById('langSelect');
+        const statusMessage = document.getElementById('statusMessage');
+        const btnCopy = document.getElementById('btnCopy');
+
+        // --- Mock `chrome.ai` API for Demo ---
+        // As per the challenge, we assume `chrome.ai` exists.
+        // We will simulate its presence and behavior.
+        
+        // Check if `chrome` global exists. If not, create a placeholder.
+        // This avoids the 'Identifier 'chrome' has already been declared' error.
+        if (typeof window.chrome === 'undefined') {
+            window.chrome = {};
+        }
+
+        // Now, `chrome` (as `window.chrome`) exists. Check for the `ai` property.
+        if (typeof window.chrome.ai === 'undefined') {
+            console.warn("Chrome AI API (chrome.ai) not found. Simulating for demo purposes.");
+
+            // This mock simulates the API structure required by the challenge.
+            // In a real environment, `chrome.ai` would be provided by the browser.
+            window.chrome.ai = {
+                // A helper function to simulate async AI processing
+                _simulateProcessing: (result, delay = 500) => {
+                    return new Promise((resolve, reject) => {
+                        // Simulate potential error
+                        if (inputText.value.trim().toLowerCase() === "error") {
+                            setTimeout(() => reject(new Error("Simulated AI Error.")), delay);
+                        } else {
+                            setTimeout(() => resolve(result), delay);
+                        }
+                    });
+                },
+
+                // 1. Prompt API (for Tone Detection)
+                createPrompt: () => Promise.resolve({
+                    process: (prompt) => {
+                        const text = inputText.value.toLowerCase();
+                        let tone = "Neutral";
+                        if (text.includes("angry") || text.includes("hate")) tone = "Angry";
+                        else if (text.includes("happy") || text.includes("love")) tone = "Friendly";
+                        else if (text.includes("please") || text.includes("kindly")) tone = "Formal";
+                        return window.chrome.ai._simulateProcessing(tone);
+                    }
+                }),
+
+                // 2. Rewriter API
+                createRewriter: (options) => Promise.resolve({
+                    rewrite: (text) => {
+                        const style = options.style || "professional";
+                        let rewritten = `[${style.charAt(0).toUpperCase() + style.slice(1)} Rewrite]:\n"${text}"`;
+                        if (style === "professional") {
+                            rewritten = `Regarding your inquiry:\n\nWe have received the following message: "${text}"\n\nWe will look into this matter promptly.`;
+                        } else if (style === "friendly") {
+                            rewritten = `Hey there!\n\nJust got your note: "${text}"\n\nSounds good, chat soon!`;
+                        } else if (style === "simplified") {
+                            rewritten = `Here's the simple idea:\n\n"${text}"`;
+                        }
+                        return window.chrome.ai._simulateProcessing(rewritten);
+                    }
+                }),
+
+                // 3. Summarizer API
+                createSummarizer: () => Promise.resolve({
+                    summarize: (text) => {
+                        const summary = "This is a simulated summary of the provided text. It highlights the main points, demonstrating the summarizer API's potential to condense information locally on your device.";
+                        return window.chrome.ai._simulateProcessing(summary);
+                    }
+                }),
+
+                // 4. Proofreader API
+                createProofreader: () => Promise.resolve({
+                    proofread: (text) => {
+                        // Simple mock: capitalize first letter and add a period.
+                        let correctedText = text.trim();
+                        if (correctedText) {
+                            correctedText = correctedText.charAt(0).toUpperCase() + correctedText.slice(1);
+                            if (!['.', '!', '?'].includes(correctedText.slice(-1))) {
+                                correctedText += '.';
+                            }
+                        }
+                        return window.chrome.ai._simulateProcessing(correctedText);
+                    }
+                }),
+
+                // 5. Translator API
+                createTranslator: (options) => Promise.resolve({
+                    translate: (text) => {
+                        const lang = options.targetLanguage || "es";
+                        const translation = `[Simulated Translation to ${lang.toUpperCase()}]:\n\n"${text}"`;
+                        return window.chrome.ai._simulateProcessing(translation);
+                    }
+                })
+            };
+        }
+
+        // --- Helper Functions ---
+
+        function showLoader() {
+            outputWrapper.classList.remove('hidden');
+            loader.classList.remove('hidden');
+            outputText.classList.add('hidden');
+            outputText.textContent = '';
+        }
+
+        function hideLoader() {
+            loader.classList.add('hidden');
+            outputText.classList.remove('hidden');
+        }
+
+        function showOutput(title, text) {
+            outputWrapper.classList.remove('hidden');
+            outputTitle.textContent = title + ":";
+            outputText.textContent = text;
+            hideLoader();
+        }
+
+        function showStatus(message, isError = false) {
+            statusMessage.textContent = message;
+            statusMessage.classList.remove('hidden');
+            if (isError) {
+                statusMessage.classList.add('bg-red-100', 'text-red-700', 'dark:bg-red-900', 'dark:text-red-200');
+                statusMessage.classList.remove('bg-green-100', 'text-green-700', 'dark:bg-green-900', 'dark:text-green-200');
+            } else {
+                statusMessage.classList.add('bg-green-100', 'text-green-700', 'dark:bg-green-900', 'dark:text-green-200');
+                statusMessage.classList.remove('bg-red-100', 'text-red-700', 'dark:bg-red-900', 'dark:text-red-200');
+            }
+            // Hide message after 3 seconds
+            setTimeout(() => {
+                statusMessage.classList.add('hidden');
+            }, 3000);
+        }
+
+        function checkInput() {
+            const text = inputText.value.trim();
+            if (!text) {
+                showStatus("Please enter some text first.", true);
+                return false;
+            }
+            if (typeof window.chrome.ai === 'undefined') {
+                showStatus("Chrome AI API (chrome.ai) is not available in this browser.", true);
+                return false;
+            }
+            return text;
+        }
+
+        // --- AI Handler Functions ---
+
+        // 1. Analyze Tone
+        async function handleAnalyzeTone() {
+            const text = checkInput();
+            if (!text) return;
+
+            showLoader();
+            try {
+                // This is the call to the hypothetical Chrome Built-in AI API
+                const prompt = await window.chrome.ai.createPrompt();
+                const result = await prompt.process("Analyze the emotion tone of this text. Respond with one or two words (e.g., Formal, Friendly, Angry):\n\n" + text);
+                showOutput("Detected Tone", result);
+            } catch (e) {
+                showStatus("Error analyzing tone: " + e.message, true);
+                hideLoader();
+            }
+        }
+
+        // 2. Summarize
+        async function handleSummarize() {
+            const text = checkInput();
+            if (!text) return;
+
+            showLoader();
+            try {
+                // This is the call to the hypothetical Chrome Built-in AI API
+                const summarizer = await window.chrome.ai.createSummarizer();
+                const result = await summarizer.summarize(text);
+                showOutput("Summary", result);
+            } catch (e) {
+                showStatus("Error summarizing text: " + e.message, true);
+                hideLoader();
+            }
+        }
+
+        // 3. Proofread
+        async function handleProofread() {
+            const text = checkInput();
+            if (!text) return;
+
+            showLoader();
+            try {
+                // This is the call to the hypothetical Chrome Built-in AI API
+                const proofreader = await window.chrome.ai.createProofreader();
+                const result = await proofreader.proofread(text);
+                showOutput("Proofread Text", result);
+            } catch (e) {
+                showStatus("Error proofreading text: " + e.message, true);
+                hideLoader();
+            }
+        }
+
+        // 4. Translate
+        async function handleTranslate() {
+            const text = checkInput();
+            if (!text) return;
+            
+            const targetLanguage = langSelect.value;
+            showLoader();
+            try {
+                // This is the call to the hypothetical Chrome Built-in AI API
+                const translator = await window.chrome.ai.createTranslator({ targetLanguage: targetLanguage });
+                const result = await translator.translate(text);
+                showOutput(`Translation (${targetLanguage.toUpperCase()})`, result);
+            } catch (e) {
+                showStatus("Error translating text: " + e.message, true);
+                hideLoader();
+            }
+        }
+
+        // 5. Rewrite
+        async function handleRewrite(event) {
+            const text = checkInput();
+            if (!text) return;
+
+            const style = event.target.dataset.style;
+            if (!style) return;
+
+            showLoader();
+            try {
+                // This is the call to the hypothetical Chrome Built-in AI API
+                const rewriter = await window.chrome.ai.createRewriter({ style: style });
+                const result = await rewriter.rewrite(text);
+                showOutput(`Rewrite (${style})`, result);
+            } catch (e) {
+                showStatus("Error rewriting text: " + e.message, true);
+                hideLoader();
+            }
+        }
+
+        // --- LocalStorage for Preferences ---
+        function saveLanguagePreference() {
+            localStorage.setItem('mindMirrorLang', langSelect.value);
+            showStatus("Language preference saved.", false);
+        }
+
+        function loadLanguagePreference() {
+            const savedLang = localStorage.getItem('mindMirrorLang');
+            if (savedLang) {
+                langSelect.value = savedLang;
+            }
+        }
+
+        // --- Clipboard Copy ---
+        function copyToClipboard() {
+            const textToCopy = outputText.textContent;
+            if (!textToCopy) return;
+
+            // Using document.execCommand for broader compatibility in different (i)frame environments
+            const textarea = document.createElement('textarea');
+            textarea.value = textToCopy;
+            textarea.style.position = 'fixed'; // Prevent scrolling to bottom
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showStatus('Copied to clipboard!', false);
+            } catch (err) {
+                showStatus('Failed to copy.', true);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // --- Event Listeners ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Load saved preferences
+            loadLanguagePreference();
+
+            // AI Action Buttons
+            document.getElementById('btnAnalyzeTone').addEventListener('click', handleAnalyzeTone);
+            document.getElementById('btnSummarize').addEventListener('click', handleSummarize);
+            document.getElementById('btnProofread').addEventListener('click', handleProofread);
+            document.getElementById('btnTranslate').addEventListener('click', handleTranslate);
+            
+            // Rewrite Buttons
+            document.querySelectorAll('.btn-rewrite').forEach(button => {
+                button.addEventListener('click', handleRewrite);
+            });
+
+            // Preference Saver
+            langSelect.addEventListener('change', saveLanguagePreference);
+
+            // Utility Buttons
+            btnCopy.addEventListener('click', copyToClipboard);
+
+            // Initial check
+            if (typeof window.chrome.ai === 'undefined') {
+                showStatus("Simulated AI mode. Real 'chrome.ai' API not found.", true);
+            } else {
+                 showStatus("Connected to Chrome's Built-in AI.", false);
+            }
+        });
+
+    </script>
+</body>
+</html>
+
